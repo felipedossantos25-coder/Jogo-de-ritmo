@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ritmo Beat</title>
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    color:white;
+    font-family:Arial, sans-serif;
+    overflow:hidden;
+}
+
+#game{
+    width:400px;
+    height:700px;
+    margin:auto;
+    position:relative;
+    background:#1c1c1c;
+    border-left:4px solid #333;
+    border-right:4px solid #333;
+}
+
+.lane{
+    position:absolute;
+    top:0;
+    width:25%;
+    height:100%;
+    border-right:1px solid #333;
+}
+
+.lane:nth-child(1){left:0;}
+.lane:nth-child(2){left:25%;}
+.lane:nth-child(3){left:50%;}
+.lane:nth-child(4){left:75%; border-right:none;}
+
+.note{
+    position:absolute;
+    width:80px;
+    height:25px;
+    border-radius:8px;
+}
+
+.hitline{
+    position:absolute;
+    bottom:100px;
+    width:100%;
+    height:6px;
+    background:#00ff99;
+    box-shadow:0 0 15px #00ff99;
+}
+
+.keylabels{
+    position:absolute;
+    bottom:40px;
+    width:100%;
+    display:flex;
+}
+
+.key{
+    width:25%;
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+}
+
+#score{
+    position:absolute;
+    top:10px;
+    left:10px;
+    font-size:24px;
+}
+
+#combo{
+    position:absolute;
+    top:45px;
+    left:10px;
+    font-size:20px;
+    color:#00ff99;
+}
+</style>
+</head>
+<body>
+
+<div id="game">
+    <div id="score">Pontos: 0</div>
+    <div id="combo">Combo: 0</div>
+
+    <div class="lane"></div>
+    <div class="lane"></div>
+    <div class="lane"></div>
+    <div class="lane"></div>
+
+    <div class="hitline"></div>
+
+    <div class="keylabels">
+        <div class="key">A</div>
+        <div class="key">S</div>
+        <div class="key">D</div>
+        <div class="key">F</div>
+    </div>
+</div>
+
+<script>
+const game = document.getElementById("game");
+const scoreEl = document.getElementById("score");
+const comboEl = document.getElementById("combo");
+
+let score = 0;
+let combo = 0;
+let notes = [];
+
+const colors = ["#ff4757","#ffa502","#1e90ff","#2ed573"];
+
+function spawnNote() {
+    const lane = Math.floor(Math.random()*4);
+
+    const note = document.createElement("div");
+    note.classList.add("note");
+
+    note.style.left = (lane * 25 + 2.5) + "%";
+    note.style.top = "-30px";
+    note.style.background = colors[lane];
+
+    game.appendChild(note);
+
+    notes.push({
+        element: note,
+        lane: lane,
+        y: -30
+    });
+}
+
+function update() {
+
+    for(let i = notes.length - 1; i >= 0; i--) {
+        let n = notes[i];
+
+        n.y += 4;
+        n.element.style.top = n.y + "px";
+
+        if(n.y > 720){
+            combo = 0;
+            comboEl.textContent = "Combo: " + combo;
+
+            n.element.remove();
+            notes.splice(i,1);
+        }
+    }
+
+    requestAnimationFrame(update);
+}
+
+function hit(lane){
+
+    let bestIndex = -1;
+
+    for(let i=0;i<notes.length;i++){
+
+        if(notes[i].lane !== lane) continue;
+
+        let distance = Math.abs(notes[i].y - 570);
+
+        if(distance < 50){
+            bestIndex = i;
+            break;
+        }
+    }
+
+    if(bestIndex !== -1){
+
+        notes[bestIndex].element.remove();
+        notes.splice(bestIndex,1);
+
+        combo++;
+        score += 100 * combo;
+
+        scoreEl.textContent = "Pontos: " + score;
+        comboEl.textContent = "Combo: " + combo;
+    } else {
+        combo = 0;
+        comboEl.textContent = "Combo: " + combo;
+    }
+}
+
+document.addEventListener("keydown",(e)=>{
+
+    switch(e.key.toLowerCase()){
+        case "a":
+            hit(0);
+            break;
+        case "s":
+            hit(1);
+            break;
+        case "d":
+            hit(2);
+            break;
+        case "f":
+            hit(3);
+            break;
+    }
+});
+
+setInterval(spawnNote, 700);
+
+update();
+</script>
+
+</body>
+</html>
